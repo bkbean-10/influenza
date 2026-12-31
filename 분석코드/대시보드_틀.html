@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>독감약 수요 대시보드</title>
+<style>
+:root{--bg:#f3f4f2;--card:#fcfcfb;--ink:#0b0b0b;--sub:#52514e;--grid:#e3e2de;--s1:#2a78d6;--s2:#eb6834;--line:#d8d7d2}
+@media (prefers-color-scheme:dark){:root{--bg:#111110;--card:#1a1a19;--ink:#fff;--sub:#c3c2b7;--grid:#32312e;--s1:#3987e5;--s2:#d95926;--line:#3a3935}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:"Malgun Gothic",system-ui,sans-serif;word-break:keep-all;line-height:1.55}
+main{max-width:1080px;margin:0 auto;padding:24px 16px 48px}h1{font-size:26px;margin:0}h2{font-size:18px;margin:0 0 4px}p{margin:4px 0}.sub{color:var(--sub);font-size:14px}
+a{color:var(--s1)}.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px;margin-top:16px;min-width:0}
+.filters{display:flex;flex-wrap:wrap;gap:16px;margin-top:16px}select,input{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px 10px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}.kpis .card{margin-top:16px}.big{font-size:30px;font-weight:700}
+.lg{display:flex;gap:16px;font-size:13px;color:var(--sub);margin:6px 0}.lg i{display:inline-block;width:14px;height:3px;margin-right:6px;vertical-align:middle}
+svg{display:block;width:100%;overflow:visible}svg text{font-size:12px;fill:var(--sub)}
+.tip{position:fixed;pointer-events:none;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:13px;box-shadow:0 4px 16px #0003;display:none;white-space:pre-line;z-index:9}
+.scroll{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--grid)}th{color:var(--sub);font-weight:600}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}tr.pick{cursor:pointer}tr.on{background:color-mix(in srgb,var(--s1) 14%,transparent)}
+details{margin-top:10px;font-size:14px}summary{cursor:pointer;color:var(--sub)}
+.calc{display:flex;flex-wrap:wrap;gap:12px}.calc label{display:flex;flex-direction:column;font-size:13px;color:var(--sub);gap:4px}.calc input{width:170px}
+#out{font-weight:700;margin-top:12px}
+.map{max-width:520px;margin:12px auto}.area{fill:color-mix(in srgb,var(--c) 45%,var(--card));stroke:var(--card);stroke-width:1.5;cursor:pointer}.area:hover{fill:color-mix(in srgb,var(--c) 70%,var(--card))}
+.map svg text.name{font-size:17px;font-weight:700;fill:var(--ink);pointer-events:none;paint-order:stroke;stroke:var(--card);stroke-width:3px}
+.g0{--c:var(--s1)}.g1{--c:var(--s2)}.g2{--c:#1baf7a}.g3{--c:#9a9993}
+.key{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;font-size:13px}.key span::before{content:"";display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px;border:2px solid var(--c);background:color-mix(in srgb,var(--c) 18%,var(--card))}
+.pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:start;margin-top:8px}
+#rfm table{font-size:13px}#rfm th,#rfm td{padding:5px 6px;white-space:nowrap}
+@media (max-width:760px){.pair{grid-template-columns:minmax(0,1fr)}}
+.steps td:first-child{white-space:nowrap}
+.steps td:first-child b,.badge{display:inline-flex;align-items:center;gap:6px;font-weight:600;font-size:13px;line-height:1;white-space:nowrap;padding:6px 11px;border-radius:999px;color:var(--st);background:color-mix(in srgb,var(--st) 11%,transparent)}
+.steps td:first-child b::before,.badge::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+@media (prefers-color-scheme:dark){.steps td:first-child b,.badge{color:color-mix(in srgb,var(--st) 45%,#fff);background:color-mix(in srgb,var(--st) 32%,transparent)}}
+.st0{--st:#66655f}.st1{--st:#1f63b8}.st2{--st:#a85d00}.st3{--st:#c02b2b}.st4{--st:#137a52}
+#out p{font-weight:400}#out{font-weight:400}.badge{margin-right:8px}
+.steps tr.on{background:color-mix(in srgb,var(--s1) 14%,transparent)}
+</style>
+</head>
+<body>
+<main>
+<h1>독감약 수요 대시보드</h1>
+<p class="sub">2018년 1월~2025년 12월 자료 · 실시간이 아닙니다 · <a href="index.html">발표 자료 보기</a></p>
+<div class="filters">
+<label>지역 <select id="region"></select></label>
+<label>기간 <select id="range"><option value="24">최근 2년</option><option value="36" selected>최근 3년</option><option value="96">전체 8년</option></select></label>
+</div>
+<div class="kpis" id="kpis"></div>
+<section class="card"><h2 id="t1"></h2><p class="sub">월별 건수. 환자 집계와 처방 집계는 방식이 달라 흐름을 비교하는 용도입니다.</p>
+<div class="lg"><span><i style="background:var(--s1)"></i>독감 환자(의료이용)</span><span><i style="background:var(--s2)"></i>먹는 독감약 처방</span></div>
+<div id="c1"></div><details><summary>표로 보기</summary><div class="scroll" id="tb1" style="max-height:260px;overflow:auto"></div></details></section>
+<section class="card"><h2 id="t2"></h2><p class="sub">낮아질수록 환자 수에 비해 처방이 적었다는 뜻입니다. 2020~2022년은 코로나 영향이 있습니다.</p><div id="c2"></div></section>
+<section class="card"><h2>전국 주별 환자 수 (최근 70주)</h2><p class="sub">점선은 주 1만 명(경계 단계 신호)입니다. 지역 선택과 무관한 전국 값입니다.</p><div id="c3"></div></section>
+<section class="card"><h2>지역별 공급 우선순위</h2><p class="sub">먹는 독감약 기준. 지역을 누르면 위 그래프가 그 지역으로 바뀝니다. 지도 경계는 통계청 2013년 자료를 단순화한 것입니다.</p><div class="key"><span class="g0">우선 확보</span><span class="g1">규모 관리</span><span class="g2">증가 주시</span><span class="g3">기본 관리</span></div><div class="pair"><div><div class="map" id="map"></div><p class="sub">지역에 마우스를 올리면 처방량과 최근 증가를 볼 수 있습니다.</p></div><div class="scroll" id="rfm"></div></div><div id="note"></div></section>
+<section class="card"><h2>공급 전략 4단계 (제안)</h2><div class="scroll"><table class="steps">
+<tr><th>단계</th><th>시작 신호</th><th>할 일</th></tr>
+<tr><td><b class="st1">1 준비</b></td><td>10월 초 (이르면 9월)</td><td>재고·입고일·추가 납기 확인</td></tr>
+<tr><td><b class="st2">2 경계</b></td><td>주 환자 1만 명 돌파 또는 거래처 주 판매 1.5배</td><td>추가 물량 예약, 매주 점검</td></tr>
+<tr><td><b class="st3">3 대응</b></td><td>판매 증가가 이어짐</td><td>예상 수요에 맞춰 보충</td></tr>
+<tr><td><b class="st4">4 감축</b></td><td>환자·판매가 정점에서 꺾임</td><td>추가 발주 축소, 남은 재고 확인</td></tr></table></div>
+<p class="sub">신호 기준은 거래처 판매자료로 검증하기 전의 제안값입니다.</p></section>
+<section class="card"><h2>독감약 수요 예측과 공급 단계</h2>
+<p class="sub">오늘 날짜와 판매량을 넣으면 앞으로의 예상 수요와 지금의 공급 단계를 알려줍니다. 입력한 값은 저장되거나 전송되지 않습니다.</p>
+<p class="sub"><b>지금 들어 있는 숫자는 2025년 11월 초를 가정한 가상의 거래처 예시입니다.</b></p>
+<div class="calc">
+<label>오늘 날짜<input type="date" id="today" value="2025-11-03"></label>
+<label>지난주 판매량<input type="number" min="0" id="prev" value="40"></label>
+<label>이번 주 판매량<input type="number" min="0" id="now" value="100"></label></div>
+<div id="out" aria-live="polite"></div>
+<details><summary>어떻게 계산하나요?</summary>
+<p class="sub"><b>예상 수요</b>: 2018~2025년 전국 주별 독감 환자(2020년 1월~2022년 9월 제외)에서, 같은 시기(앞뒤 달)에 비슷하게 늘거나 줄었던 주를 찾고, 그 뒤 환자가 몇 배였는지의 중앙값을 이번 주 판매량에 곱합니다. '넉넉하게'는 상위 25% 값입니다.</p>
+<p class="sub"><b>공급 단계</b>: 주 판매가 1.5배 이상이면 경계. 9~3월에 1.1~1.5배면 대응, 12~3월에 0.9~1.1배여도 대응. 12~4월에 0.9배 아래로 줄면 감축. 9~11월의 그 밖은 준비. 나머지는 평상시입니다. 제안 기준이며 검증한 값은 아닙니다.</p>
+<p class="sub">2023~2025년 유행기로 확인한 누적 수요 오차(중앙값)는 1주 약 20%, 2주 약 31%, 3주 약 37%, 4주 약 41%입니다. 환자 증감이 거래처 판매에도 똑같이 나타난다고 가정했고, 판매자료로는 검증하지 않았습니다.</p></details></section>
+<p class="sub" style="margin-top:16px">자료: 국민건강보험공단, 건강보험심사평가원. 처방은 건강보험 적용분만 포함하며 비급여 주사와 일반의약품 구매는 빠집니다.</p>
+</main>
+<div class="tip" id="tip"></div>
+<script>
+const D=/*DATA*/null;
+const $=id=>document.getElementById(id), f=n=>Math.round(n).toLocaleString('ko-KR');
+const short=n=>n>=1e4?Math.round(n/1e4).toLocaleString('ko-KR')+'만':f(n);
+const NS='http://www.w3.org/2000/svg';
+function el(p,t,a,txt){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(txt!=null)e.textContent=txt;p.appendChild(e);return e}
+function tip(ev,text){const t=$('tip');if(!text){t.style.display='none';return}t.textContent=text;t.style.display='block';
+ t.style.left=Math.min(ev.clientX+12,innerWidth-t.offsetWidth-8)+'px';t.style.top=Math.max(8,ev.clientY-t.offsetHeight-12)+'px'}
+function frame(id,h,max){const box=$(id);box.textContent='';const W=box.clientWidth,L=52,R=8,T=10,B=24;
+ const s=el(box,'svg',{viewBox:`0 0 ${W} ${h}`,height:h,role:'img'});
+ const step=(()=>{const r=(max||1)/4,p=10**Math.floor(Math.log10(r));return [1,2,2.5,5,10].map(m=>m*p).find(v=>v>=r)})();
+ const top=Math.ceil((max||1)/step)*step,y=v=>T+(h-T-B)*(1-v/top);
+ for(let v=0;v<=top+1e-9;v+=step){el(s,'line',{x1:L,x2:W-R,y1:y(v),y2:y(v),stroke:'var(--grid)'});el(s,'text',{x:L-6,y:y(v)+4,'text-anchor':'end'},short(v))}
+ return {s,W,L,R,T,B,h,y}}
+function lines(id,labels,series,h,ref,ticks){
+ const g=frame(id,h,Math.max(ref||0,...series.flatMap(s=>s.v)));const n=labels.length,x=i=>g.L+(g.W-g.L-g.R)*i/(n-1);
+ let last=-99;labels.forEach((l,i)=>{const t=ticks(l,i);if(t&&x(i)-last>44){el(g.s,'text',{x:x(i),y:h-6,'text-anchor':'middle'},t);last=x(i)}});
+ if(ref)el(g.s,'line',{x1:g.L,x2:g.W-g.R,y1:g.y(ref),y2:g.y(ref),stroke:'var(--sub)','stroke-dasharray':'4 4'});
+ series.forEach(s=>el(g.s,'polyline',{points:s.v.map((v,i)=>x(i)+','+g.y(v)).join(' '),fill:'none',stroke:s.c,'stroke-width':2,'stroke-linejoin':'round'}));
+ const cross=el(g.s,'line',{y1:g.T,y2:h-g.B,stroke:'var(--sub)',visibility:'hidden'});
+ const hit=el(g.s,'rect',{x:g.L,y:0,width:g.W-g.L-g.R,height:h,fill:'transparent'});
+ hit.addEventListener('pointermove',ev=>{const r=g.s.getBoundingClientRect();const i=Math.max(0,Math.min(n-1,Math.round((ev.clientX-r.left-g.L)/(g.W-g.L-g.R)*(n-1))));
+  cross.setAttribute('x1',x(i));cross.setAttribute('x2',x(i));cross.setAttribute('visibility','visible');
+  tip(ev,labels[i]+'\n'+series.map(s=>s.n+' '+f(s.v[i])).join('\n'))});
+ hit.addEventListener('pointerleave',()=>{cross.setAttribute('visibility','hidden');tip()});
+}
+function bars(id,labels,vals,h){const g=frame(id,h,Math.max(...vals));const slot=(g.W-g.L-g.R)/vals.length,w=Math.min(48,slot-8);
+ vals.forEach((v,i)=>{const x=g.L+slot*i+(slot-w)/2,y=g.y(v),b=g.y(0),r=Math.min(4,b-y);
+  const p=el(g.s,'path',{d:`M${x} ${b}V${y+r}Q${x} ${y} ${x+r} ${y}H${x+w-r}Q${x+w} ${y} ${x+w} ${y+r}V${b}Z`,fill:'var(--s2)'});
+  p.addEventListener('pointermove',ev=>tip(ev,`${labels[i]}년\n환자 100명당 ${v.toFixed(1)}건`));p.addEventListener('pointerleave',()=>tip());
+  el(g.s,'text',{x:x+w/2,y:y-5,'text-anchor':'middle'},Math.round(v));el(g.s,'text',{x:x+w/2,y:h-6,'text-anchor':'middle'},labels[i])})}
+function table(box,head,rows,nums){const t=document.createElement('table');const add=(cells,tag)=>{const tr=t.insertRow();cells.forEach((c,i)=>{const e=document.createElement(tag);e.textContent=c;if(nums.includes(i))e.className='num';tr.appendChild(e)});return tr};
+ add(head,'th');const trs=rows.map(r=>add(r,'td'));box.textContent='';box.appendChild(t);return trs}
+const years=[...new Set(D.months.map(m=>m.slice(0,4)))];
+const sum=(a,y)=>a.reduce((s,v,i)=>D.months[i].startsWith(y)?s+v:s,0);
+function render(){
+ const name=$('region').value,n=+$('range').value,d=D.regions[name];
+ const p25=sum(d.pt,'2025'),p24=sum(d.pt,'2024'),r25=sum(d.rx,'2025'),r24=sum(d.rx,'2024');
+ const peak=d.rx.indexOf(Math.max(...d.rx)),pct=(a,b)=>(a>=b?'+':'')+((a/b-1)*100).toFixed(1)+'%';
+ const k=$('kpis');k.textContent='';
+ [['2025년 독감 환자',short(p25),'전년 대비 '+pct(p25,p24)],['2025년 먹는 독감약 처방',short(r25),'전년 대비 '+pct(r25,r24)],
+  ['환자 100명당 처방 (2025)',(r25/p25*100).toFixed(1)+'건','2018년 '+(sum(d.rx,'2018')/sum(d.pt,'2018')*100).toFixed(1)+'건'],
+  ['처방이 가장 많았던 달',D.months[peak].replace('-','년 ')+'월',f(d.rx[peak])+'건']].forEach(([a,b,c])=>{
+  const card=document.createElement('div');card.className='card';[['sub',a],['big',b],['sub',c]].forEach(([cl,tx])=>{const e=document.createElement('div');e.className=cl;e.textContent=tx;card.appendChild(e)});k.appendChild(card)});
+ const m=D.months.slice(-n),pt=d.pt.slice(-n),rx=d.rx.slice(-n);
+ $('t1').textContent=name+' 월별 독감 환자와 먹는 독감약 처방';
+ lines('c1',m,[{n:'환자',v:pt,c:'var(--s1)'},{n:'처방',v:rx,c:'var(--s2)'}],280,0,(l)=>l.endsWith('-01')?l.slice(0,4):'');
+ table($('tb1'),['연월','환자','처방'],m.map((x,i)=>[x,f(pt[i]),f(rx[i])]),[1,2]);
+ $('t2').textContent=name+' 환자 100명당 먹는 독감약 처방';
+ bars('c2',years,years.map(y=>sum(d.rx,y)/sum(d.pt,y)*100),220);
+ lines('c3',D.weeks.map(w=>w[0]),[{n:'환자',v:D.weeks.map(w=>w[1]),c:'var(--s1)'}],240,10000,(l,i)=>i%9==0?l.slice(2,7).replace('-','.'):'');
+ const order=['우선 확보','규모 관리','증가 주시','기본 관리'];
+ const map=$('map');map.textContent='';const G=D.geo;
+ const svg=el(map,'svg',{viewBox:`0 0 ${G.w} ${G.h}`,role:'group','aria-label':'시도별 공급 우선순위 지도'});
+ // 큰 지역을 먼저 그려 그 안의 광역시가 위에 오게 한다
+ const size=r=>G.shapes[r.name].d.length;
+ const sorted=[...D.rfm].sort((a,b)=>size(b)-size(a));
+ const first=['경기','충남','전남','경북','경남'];
+ sorted.sort((a,b)=>first.includes(b.name)-first.includes(a.name));
+ const pick=n=>{$('region').value=n;render();$('map').querySelector(`[data-n="${n}"]`)?.focus()};
+ sorted.forEach(r=>{const p=el(svg,'path',{d:G.shapes[r.name].d,class:'area g'+order.indexOf(r.g),'fill-rule':'evenodd',tabindex:0,role:'button','data-n':r.name,'aria-label':`${r.name} ${r.g}`,'aria-pressed':r.name===name});
+  p.addEventListener('pointermove',ev=>tip(ev,`${r.name} · ${r.g}\n처방 ${f(r.M)}건\n최근 증가 ${r.R.toFixed(2)}배`));p.addEventListener('pointerleave',()=>tip());
+  p.onclick=()=>{tip();pick(r.name)};p.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();pick(r.name)}}});
+ if(name!=='전국')el(svg,'path',{d:G.shapes[name].d,fill:'none',stroke:'var(--ink)','stroke-width':3,'pointer-events':'none'});
+ const nudge={'경기':[22,34],'충남':[-22,4],'인천':[-4,8],'서울':[0,0],'세종':[0,-2],'대전':[2,6]};
+ D.rfm.forEach(r=>{const [dx,dy]=nudge[r.name]||[0,0],c=G.shapes[r.name];
+  el(svg,'text',{x:c.x+dx,y:c.y+dy+5,'text-anchor':'middle',class:'name'},r.name)});
+ const rows=[...D.rfm].sort((a,b)=>order.indexOf(a.g)-order.indexOf(b.g)||b.M-a.M);
+ const trs=table($('rfm'),['지역','구분','처방 2023~25년','최근 증가'],rows.map(r=>[r.name,r.g,f(r.M),r.R.toFixed(2)+'배']),[2,3]);
+ trs.forEach((tr,i)=>{tr.className='pick'+(rows[i].name===name?' on':'');tr.tabIndex=0;
+  const go=()=>{$('region').value=rows[i].name;render()};tr.onclick=go;tr.onkeydown=e=>{if(e.key==='Enter')go()}});
+ $('note').innerHTML=('<p class="sub">최근 증가 = 2025년 11~12월 처방 ÷ 2024년 11~12월 처방. 2024년 11월 처방이 매우 적었던 점에 유의하세요.</p><p class="sub"><b>※ 구분의 뜻</b> (상위: 17개 시도 중 1~6위)<br>우선 확보: 처방 규모와 최근 증가가 모두 상위. 재고와 납기를 가장 먼저 확인<br>규모 관리: 처방 규모만 상위. 많이 쓰는 지역이라 기본 재고를 꾸준히 유지<br>증가 주시: 최근 증가만 상위. 빠르게 늘고 있어 판매량을 지켜보며 보충<br>기본 관리: 둘 다 상위가 아님. 정기 점검<br>구분은 처방 수량 순위가 아닙니다. 서울은 수량 2위지만 최근 증가가 상위가 아니어서 규모 관리입니다.</p>');
+}
+function calc(){
+ const num=id=>$(id).value===''?null:Math.max(0,+$(id).value);const a=num('prev'),b=num('now'),t0=$('today').valueAsDate,o=$('out');o.textContent='';
+ document.querySelectorAll('.steps tr').forEach(tr=>tr.classList.remove('on'));
+ if(!t0||!(a>0)||b===null){o.textContent='날짜와 지난주·이번 주 판매량을 넣으면 결과가 나옵니다. 지난주 판매량은 1 이상이어야 합니다.';return}
+ const m=t0.getUTCMonth()+1,r=b/a,row=D.fc[m-1][r<0.9?0:r<1.1?1:r<1.5?2:3];
+ const stage=r>=1.5?2:(r>=1.1&&(m>=9||m<=3))||(r>=0.9&&(m===12||m<=3))?3:(r<0.9&&(m===12||m<=4))?4:(m>=9&&m<=11)?1:0;
+ const info=[['평상시','정기 점검을 유지하세요.'],['1 준비','재고·입고일·추가 납기를 확인하세요.'],['2 경계','추가 물량을 예약하고 매주 점검하세요.'],['3 대응','예상 수요에 맞춰 보충하세요.'],['4 감축','추가 발주를 줄이고 남은 재고를 확인하세요.']][stage];
+ const head=document.createElement('p'),badge=document.createElement('b');badge.className='badge st'+stage;badge.textContent=info[0];
+ head.append('지금 공급 단계  ',badge,` 주 판매 ${r.toFixed(2)}배. ${info[1]}`);o.appendChild(head);
+ if(stage)document.querySelectorAll('.steps tr')[stage].classList.add('on');
+ const box=document.createElement('div');box.className='scroll';o.appendChild(box);
+ table(box,['앞으로','예상 수요 (합계)','넉넉하게 (합계)'],[1,2,3,4].map(w=>[w+'주',f(b*row[w-1][0])+'개',f(b*row[w-1][1])+'개']),[1,2]);
+}
+['전국',...Object.keys(D.regions).filter(x=>x!=='전국')].forEach(x=>$('region').add(new Option(x,x)));
+$('region').onchange=$('range').onchange=render;
+['today','prev','now'].forEach(i=>$(i).oninput=calc);
+let t;addEventListener('resize',()=>{clearTimeout(t);t=setTimeout(render,150)});
+render();calc();
+</script>
+</body>
+</html>
