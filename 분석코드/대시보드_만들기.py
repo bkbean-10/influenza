@@ -41,8 +41,7 @@ import sys; sys.path.insert(0,'분석코드')
 import 판매량예측검증 as F
 S={h:F.samples(h,len(F.y)) for h in (1,2,3,4)}
 fc=[[[[round(float(F.lookup(S[h],m,b,q)[0]),3) for q in (0.5,0.75)] for h in (1,2,3,4)] for b in range(4)] for m in range(1,13)]
-import 추가계산기 as E
-data=json.dumps({'mo':E.monthly,'sg':E.surge,'fc':fc,'geo':{'w':W,'h':H,'shapes':shapes},'months':months,'regions':reg,'weeks':weeks,'rfm':rfm},ensure_ascii=False,separators=(',',':'))
+data=json.dumps({'fc':fc,'geo':{'w':W,'h':H,'shapes':shapes},'months':months,'regions':reg,'weeks':weeks,'rfm':rfm},ensure_ascii=False,separators=(',',':'))
 tpl=open('분석코드/대시보드_틀.html',encoding='utf-8').read()
 assert tpl.count('/*DATA*/null')==1
 open('public/dashboard.html','w',encoding='utf-8').write(tpl.replace('/*DATA*/null',data))

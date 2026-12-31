@@ -34,7 +34,6 @@ details{margin-top:10px;font-size:14px}summary{cursor:pointer;color:var(--sub)}
 .st0{--st:#66655f}.st1{--st:#1f63b8}.st2{--st:#a85d00}.st3{--st:#c02b2b}.st4{--st:#137a52}
 #out p{font-weight:400}#out{font-weight:400}.badge{margin-right:8px}
 .steps tr.on{background:color-mix(in srgb,var(--s1) 14%,transparent)}
-.res .big{font-size:20px;font-weight:700;margin:12px 0 4px}
 </style>
 </head>
 <body>
@@ -72,29 +71,6 @@ details{margin-top:10px;font-size:14px}summary{cursor:pointer;color:var(--sub)}
 <p class="sub"><b>예상 수요</b>: 2018~2025년 전국 주별 독감 환자(2020년 1월~2022년 9월 제외)에서, 같은 시기(앞뒤 달)에 비슷하게 늘거나 줄었던 주를 찾고, 그 뒤 환자가 몇 배였는지의 중앙값을 이번 주 판매량에 곱합니다. '넉넉하게'는 상위 25% 값입니다.</p>
 <p class="sub"><b>공급 단계</b> (위에서부터 먼저 맞는 것): ① 12~4월에 이번 주가 0.9배 아래면 감축 ② 지난주에 1.5배 이상 늘었고 이번 주에도 늘거나 유지(0.9배 이상)되면 대응 ③ 이번 주 또는 지난주에 1.5배 이상 급증하면 경계 ④ 9~3월에 2주 연속 1.1배 이상이면 대응 ⑤ 12~3월에 판매가 유지되면 대응 ⑥ 9~11월은 준비, 그 밖은 평상시. 제안 기준이며 검증한 값은 아닙니다.</p>
 <p class="sub">2023~2025년 유행기로 확인한 누적 수요 오차(중앙값)는 1주 약 20%, 2주 약 31%, 3주 약 37%, 4주 약 41%입니다. 환자 증감이 거래처 판매에도 똑같이 나타난다고 가정했고, 판매자료로는 검증하지 않았습니다.</p></details></section>
-<section class="card"><h2>다음 달 전국 독감약 처방 예측</h2>
-<p class="sub">지난달 처방건수와 지난달 마지막 4주의 전국 환자 수로, 다음 달 먹는 독감약 처방건수를 어림합니다(월말비율 분석). 처음 숫자는 2025년 12월 실제 값이라 2026년 1월을 예측합니다. 환자 자료는 늦게 공개되어, 실제 업무에서 바로 쓰기는 어려울 수 있습니다.</p>
-<div class="calc">
-<label>예측할 달<input type="month" id="mm"></label>
-<label>지난달 처방건수<input type="number" min="0" id="mprev"></label>
-<label>환자 수: 4주 전<input type="number" min="0" id="w1"></label>
-<label>3주 전<input type="number" min="0" id="w2"></label>
-<label>2주 전<input type="number" min="0" id="w3"></label>
-<label>지난달 마지막 주<input type="number" min="0" id="w4"></label></div>
-<div id="mout" class="res" aria-live="polite"></div>
-<details><summary>어떻게 계산하나요?</summary>
-<p class="sub">월말비율(마지막 주 환자 ÷ 4주 평균), 지난달 처방건수, 달을 넣은 회귀식입니다(2018~2025년, 2020년 1월~2022년 9월 제외). 2023~2025년을 한 달씩 예측해 본 평균 오차는 약 7만 5천 건으로, 지표를 넣지 않을 때(약 9만 4천 건)보다 20% 작았습니다. 처방이 적은 달에는 오차가 예측값보다 클 수 있습니다.</p></details></section>
-<section class="card"><h2>4주 뒤 환자 급증 위험</h2>
-<p class="sub">전국 주별 환자 수를 넣으면, 4주 뒤에 '환자가 1.5배 이상이면서 1만 명 이상'이 될 가능성을 알려줍니다(랜덤포레스트 분석). 처음 숫자는 2025년 12월 22일 주의 실제 값입니다. 환자 자료는 늦게 공개되어, 실제 업무에서 바로 쓰기는 어려울 수 있습니다.</p>
-<div class="calc">
-<label>이번 주 날짜<input type="date" id="sd"></label>
-<label>이번 주 환자 수<input type="number" min="1" id="s0"></label>
-<label>1주 전<input type="number" min="1" id="s1"></label>
-<label>2주 전<input type="number" min="1" id="s2"></label>
-<label>4주 전<input type="number" min="1" id="s4"></label></div>
-<div id="sout" class="res" aria-live="polite"></div>
-<details><summary>어떻게 계산하나요?</summary>
-<p class="sub">시기(몇째 주)와 환자 수의 변화를 보고 나무 100개짜리 모형이 판단합니다. 2022년 10월~2025년 12월의 165주를 순서대로 시험했을 때, 실제 급증 53주 중 30주를 맞혔고 23주는 놓쳤으며 헛경보는 13주였습니다. 그래서 '신호 없음'이 안전하다는 뜻은 아닙니다. 표시되는 값은 모형의 점수이며 실제 확률과 같지 않습니다.</p></details></section>
 <p class="sub" style="margin-top:16px">자료: 국민건강보험공단, 건강보험심사평가원. 처방은 건강보험 적용분만 포함하며 비급여 주사와 일반의약품 구매는 빠집니다.</p>
 </main>
 <div class="tip" id="tip"></div>
@@ -190,32 +166,6 @@ function calc(){
  const box=document.createElement('div');box.className='scroll';o.appendChild(box);
  table(box,['앞으로','예상 수요 (합계)','넉넉하게 (합계)'],[1,2,3,4].map(w=>[w+'주',f(b*row[w-1][0])+'개',f(b*row[w-1][1])+'개']),[1,2]);
 }
-function monthCalc(){
- const M=D.mo,o=$('mout'),v=['mprev','w1','w2','w3','w4'].map(i=>$(i).value===''?NaN:+$(i).value),ym=$('mm').value;
- const [prev,...wk]=v,avg=wk.reduce((a,b)=>a+b,0)/4;
- if(!ym||v.some(x=>!(x>=0))||!(avg>0)){o.textContent='모든 칸을 넣으면 결과가 나옵니다.';return}
- const m=+ym.slice(5),x=[prev,Math.sin(2*Math.PI*m/12),Math.cos(2*Math.PI*m/12),wk[3]/avg];
- const p=Math.max(0,x.reduce((a,c,i)=>a+M.coef[i]*(c-M.mu[i])/M.sd[i],M.b));
- o.textContent='';const big=document.createElement('p');big.className='big';big.textContent=`${ym.slice(0,4)}년 ${m}월 예상 처방: `+(p<M.mae?`${f(Math.round((p+M.mae)/1000)*1000)}건 이하로 적을 것`:`약 ${f(Math.round(p/1000)*1000)}건`);
- const sub=document.createElement('p');sub.className='sub';sub.textContent=`월말비율 ${x[3].toFixed(2)}. `+(p<M.mae?'처방이 적은 시기는 오차가 커서 건수를 정확히 말하기 어렵습니다.':`과거 평균 오차를 감안하면 ${f(Math.round((p-M.mae)/1000)*1000)} ~ ${f(Math.round((p+M.mae)/1000)*1000)}건`);
- o.append(big,sub);
-}
-function isoWeek(d){const t=new Date(d);t.setUTCDate(t.getUTCDate()+4-(t.getUTCDay()||7));return Math.ceil(((t-Date.UTC(t.getUTCFullYear(),0,1))/864e5+1)/7)}
-function surgeCalc(){
- const o=$('sout'),d=$('sd').valueAsDate,v=['s0','s1','s2','s4'].map(i=>+$(i).value);
- if(!d||v.some(x=>!(x>0))){o.textContent='모든 칸에 1 이상의 숫자를 넣으면 결과가 나옵니다.';return}
- const w=isoWeek(d),x=[Math.sin(2*Math.PI*w/52),Math.cos(2*Math.PI*w/52),w,Math.log(v[0]),Math.log(v[0]/v[1]),Math.log(v[0]/v[2]),Math.log(v[0]/v[3])];
- const p=D.sg.trees.reduce((a,t)=>{let n=t[0];while(Array.isArray(n))n=t[Math.fround(x[n[0]])<=n[1]?n[2]:n[3]];return a+n},0)/D.sg.trees.length;
- o.textContent='';const big=document.createElement('p');big.className='big';
- const b=document.createElement('b');b.className='badge '+(p>=0.5?'st3':'st0');b.textContent=p>=0.5?'급증 신호':'신호 없음';
- big.append(b,`급증 점수 ${Math.round(p*100)}점 (50점 이상이면 신호)`);
- const sub=document.createElement('p');sub.className='sub';sub.textContent=p>=0.5?'재고와 납기를 다시 확인하세요. 신호의 약 30%는 헛경보였습니다.':'과거에도 급증의 절반 가까이는 놓쳤으므로 매주 환자 수를 계속 확인하세요.';
- o.append(big,sub);
-}
-$('mm').value=D.mo.month;$('mprev').value=D.mo.prev;D.mo.weeks.forEach((v,i)=>$('w'+(i+1)).value=v);
-$('sd').value=D.sg.date;['s0','s1','s2','s4'].forEach((id,i)=>$(id).value=D.sg.y[i]);
-['mm','mprev','w1','w2','w3','w4'].forEach(i=>$(i).oninput=monthCalc);['sd','s0','s1','s2','s4'].forEach(i=>$(i).oninput=surgeCalc);
-monthCalc();surgeCalc();
 ['전국',...Object.keys(D.regions).filter(x=>x!=='전국')].forEach(x=>$('region').add(new Option(x,x)));
 $('region').onchange=$('range').onchange=render;
 ['today','prev2','prev','now'].forEach(i=>$(i).oninput=calc);
